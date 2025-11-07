@@ -1,0 +1,185 @@
+<<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mep’z — O Jogo dos Dois Mundos</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --red: #FF3B3B;
+  --navy: #001F3F;
+  --black: #0D0D0D;
+  --silver: #C0C0C0;
+  --cyan: #00E5FF;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+  background: radial-gradient(1400px 700px at 50% -20%, rgba(255,0,0,.18), transparent 60%),
+              radial-gradient(1100px 600px at 80% 120%, rgba(0,50,130,.25), transparent 60%), #000;
+  color: #EAEAEA;
+  overflow-x: hidden;
+}
+header {
+  text-align: center;
+  padding: 24px 16px 8px;
+}
+.brand img {
+  height: 76px;
+  filter: drop-shadow(0 0 14px rgba(255,59,59,.55));
+}
+.brand h1 {
+  font-family: "Orbitron", sans-serif;
+  color: var(--red);
+  text-shadow: 0 0 10px rgba(255,59,59,.55);
+  letter-spacing: 2px;
+}
+.panel {
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 18px;
+  padding: 20px;
+  margin: 20px auto;
+  max-width: 700px;
+  backdrop-filter: blur(5px);
+}
+.btn {
+  background: linear-gradient(135deg, var(--red), var(--navy));
+  border: none;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: .25s;
+  text-transform: uppercase;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: scale(.97); }
+.input-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+input[type="text"] {
+  background: #0f1220;
+  border: 1px solid rgba(255,255,255,.18);
+  color: white;
+  border-radius: 10px;
+  padding: 12px 14px;
+  min-width: 260px;
+}
+.note {
+  text-align: center;
+  font-size: .9rem;
+  opacity: .85;
+}
+.out {
+  text-align: center;
+  margin-top: 12px;
+}
+.fade-screen {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--red);
+  font-family: "Orbitron", sans-serif;
+  font-size: 1.5rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s ease;
+  z-index: 9999;
+}
+.fade-screen.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+footer {
+  text-align: center;
+  margin: 30px 0;
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="brand">
+    <img src="mepz-logo.png" alt="Logo Mep’z">
+    <h1>Mep’z — O Jogo dos Dois Mundos</h1>
+  </div>
+</header>
+
+<section class="panel">
+  <div class="input-row">
+    <input type="text" id="ig" placeholder="@seuuser" />
+    <button class="btn" id="enterBtn">Entrar no Portal</button>
+  </div>
+  <div class="note">Cada jogador pode girar apenas 1 vez.</div>
+  <div id="gateMsg" class="out"></div>
+</section>
+
+<section class="panel" id="portal" style="display:none;">
+  <div style="text-align:center;">
+    <h2 style="font-family:Orbitron;">🎯 Roleta do Portal</h2>
+    <button class="btn" onclick="alert('Simulação: Aqui entra sua roleta real!')">Girar Roleta</button>
+  </div>
+</section>
+
+<footer>
+  <a class="btn" href="https://www.instagram.com/luxuryspace.vu?igsh=MWNvZzVlaTl3cm5rMQ==" target="_blank">⬅ Voltar à Loja</a>
+</footer>
+
+<div class="fade-screen" id="fadeScreen">Entrando no Mundo dos Dois...</div>
+
+<script>
+const enterBtn = document.getElementById('enterBtn');
+const fadeScreen = document.getElementById('fadeScreen');
+const gateMsg = document.getElementById('gateMsg');
+const portal = document.getElementById('portal');
+const igInput = document.getElementById('ig');
+
+// Corrige bug de áudio e localStorage bloqueado
+enterBtn.addEventListener('click', () => {
+  const ig = igInput.value.trim();
+  if (!ig.startsWith('@')) {
+    gateMsg.innerHTML = "Digite seu usuário com @ (ex: @luxuryspace.vu)";
+    return;
+  }
+
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    ctx.resume();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = "sine";
+    o.frequency.value = 440;
+    o.connect(g); g.connect(ctx.destination);
+    g.gain.value = 0.05;
+    o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1);
+    o.stop(ctx.currentTime + 1);
+  } catch (e) {}
+
+  // animação de transição
+  fadeScreen.classList.add('active');
+  fadeScreen.textContent = "Entrando no Mundo dos Dois...";
+  setTimeout(() => {
+    fadeScreen.textContent = "Conexão Estabelecida...";
+  }, 1000);
+  setTimeout(() => {
+    fadeScreen.classList.remove('active');
+    document.querySelector('.panel').style.display = 'none';
+    portal.style.display = 'block';
+  }, 2200);
+});
+</script>
+</body>
+</html>

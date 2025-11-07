@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mep'z — O Jogo dos Dois Mundos (v3)</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{--red:#FF3B3B;--navy:#001F3F;--black:#0D0D0D;--silver:#C0C0C0;--cyan:#00E5FF;}
+  *{box-sizing:border-box} html,body{height:100%}
+  body{margin:0;font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,Arial,Helvetica,sans-serif;color:#EAEAEA;
+    background:radial-gradient(1400px 700px at 50% -20%, rgba(255,0,0,.18), transparent 60%),
+               radial-gradient(1100px 600px at 80% 120%, rgba(0,50,130,.25), transparent 60%),#000;overflow-x:hidden;}
+  header{text-align:center;padding:24px 16px 8px;}
+  .brand{display:inline-flex;flex-direction:column;align-items:center;gap:10px}
+  .brand img{height:76px;width:auto;object-fit:contain;filter:drop-shadow(0 0 14px rgba(255,59,59,.55))}
+  .brand h1{margin:0;font:700 22px/1.1 Orbitron, sans-serif;letter-spacing:.06em;color:var(--red);text-shadow:0 0 10px rgba(255,59,59,.55)}
+  main{max-width:980px;margin:0 auto;padding:8px 16px 32px}
+  .panel{background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12);
+    border-radius:18px;padding:18px;backdrop-filter:blur(4px);box-shadow:0 10px 50px rgba(0,0,0,.35);}
+  .grid{display:grid;gap:18px;grid-template-columns:1fr}
+  @media(min-width:920px){.grid{grid-template-columns:1fr 1fr}}
+  h2{font:700 16px/1 Orbitron, sans-serif;color:#EDEDED;letter-spacing:.06em;margin:6px 0 16px;text-transform:uppercase}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,var(--red),var(--navy));
+    padding:12px 18px;border-radius:12px;border:0;color:#fff;text-transform:uppercase;letter-spacing:.06em;font-weight:700;cursor:pointer;
+    transition:.22s transform,.22s filter;box-shadow:0 8px 25px rgba(0,0,0,.35)}
+  .btn:hover{transform:translateY(-1px);filter:saturate(110%)} .btn:active{transform:translateY(0) scale(.98)}
+  .btn[disabled]{opacity:.5;cursor:not-allowed;filter:saturate(60%)}
+  .btn-secondary{background:linear-gradient(135deg,#222,#000);border:1px solid rgba(255,255,255,.16)}
+  .chip{font:600 13px/1 Poppins, sans-serif;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);
+    padding:8px 12px;border-radius:999px;color:#EDEDED}
+  .input-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0 16px}
+  input[type="text"]{background:#0f1220;border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:12px 14px;min-width:260px}
+  .note{opacity:.85;font-size:.9rem}
+  .wheel-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .wheel{width:280px;height:280px;border-radius:50%;
+    background:conic-gradient(var(--navy) 0 20deg,var(--red) 20deg 40deg,var(--navy) 40deg 70deg,var(--red) 70deg 95deg,
+      var(--navy) 95deg 130deg,var(--red) 130deg 160deg,var(--navy) 160deg 200deg,var(--red) 200deg 235deg,
+      var(--navy) 235deg 280deg,var(--red) 280deg 320deg,var(--navy) 320deg 360deg);
+    border:8px solid rgba(255,255,255,.08);box-shadow:inset 0 0 35px rgba(0,229,255,.15), 0 0 35px rgba(0,0,0,.6);
+    position:relative;transition:transform 3.1s cubic-bezier(.12,.65,.07,1);}
+  .pointer{position:relative;height:0}
+  .pointer::after{content:"";position:absolute;left:50%;top:-10px;transform:translateX(-50%);
+    width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-bottom:24px solid var(--red);
+    filter:drop-shadow(0 0 8px rgba(255,59,59,.6))}
+  .out{margin-top:12px;min-height:54px;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column}
+  .out b{color:#fff} .win{color:var(--cyan);text-shadow:0 0 8px rgba(0,229,255,.6)} .lose{color:var(--red)}
+  .copy{margin-top:8px;font-size:.85rem;opacity:.9}
+  footer{text-align:center;padding:20px 12px 36px;opacity:.85}
+  .small{font-size:.82rem; opacity:.85}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="mepz-logo.png" alt="Logo Mep'z">
+    <h1>Mep’z — O Jogo dos Dois Mundos</h1>
+  </div>
+</header>
+
+<main>
+  <!-- ENTRADA -->
+  <section class="panel" style="max-width:760px;margin:0 auto 18px">
+    <h2>Identifique-se</h2>
+    <div class="input-row">
+      <input type="text" id="ig" placeholder="Seu usuário do Instagram (ex: @seuuser)" />
+      <button class="btn" id="enterBtn">Entrar no Portal</button>
+    </div>
+    <div class="note chip">Cada usuário pode girar <b>apenas 1 vez</b>. O resultado gera um <b>cupom único</b> e é registrado.</div>
+    <div id="gateMsg" class="out"></div>
+  </section>
+
+  <div class="grid game-container" style="display:none">
+    <!-- ROLETa -->
+    <section class="panel">
+      <h2>Roleta do Portal — Desconto</h2>
+      <div class="wheel-wrap">
+        <div class="pointer"></div>
+        <div id="wheel" class="wheel"></div>
+        <button class="btn" id="spinBtn">🎯 Girar Roleta</button>
+        <div id="discOut" class="out chip">Gire para descobrir seu desconto (0% a 50%).</div>
+        <div id="saveMsg" class="small"></div>
+      </div>
+      <div style="text-align:center;margin-top:10px">
+        <button class="btn btn-secondary" id="exportBtn" title="Baixa um CSV com seus registros locais">⬇ Baixar registro local (.csv)</button>
+      </div>
+    </section>
+
+    <!-- CARTAS -->
+    <section class="panel">
+      <h2>Cartas do Destino — Item Secreto</h2>
+      <div style="text-align:center; margin-top:12px">
+        <button class="btn" id="cardBtn" disabled>🃏 Puxar Carta</button>
+      </div>
+      <div id="cardOut" class="out">Disponível após a roleta.</div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <a class="btn btn-secondary" href="https://www.instagram.com/luxuryspace.vu?igsh=MWNvZzVlaTl3cm5rMQ==" target="_blank" rel="noopener">⬅ Voltar ao Portal / Loja</a>
+</footer>
+
+<script>
+const FORM_ACTION = "https://docs.google.com/forms/d/e/1FAIpQLSd4AWHZx7fqVW3uHllihLawdg9Vc9xC3psthLetixDTCmQf8w/formResponse";
+const ENTRY_IG = "entry.IG_AQUI";
+const ENTRY_DESCONTO = "entry.DESC_AQUI";
+const ENTRY_CUPOM = "entry.CUPOM_AQUI";
+const ENTRY_DATAHORA = "entry.DATA_AQUI";
+
+let ctx;
+function ensureAudio(){ ctx = ctx || new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==='suspended') ctx.resume(); }
+function sweep(from,to,dur,type='sawtooth',gain=.06){
+  ensureAudio();
+  const o=ctx.createOscillator(), g=ctx.createGain();
+  o.type=type; o.frequency.value=from; o.connect(g); g.connect(ctx.destination); g.gain.value=gain;
+  const now=ctx.currentTime; o.start(now);
+  o.frequency.exponentialRampToValueAtTime(to, now + dur*0.85);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  o.stop(now + dur);
+}
+function winSound(){ sweep(160,980,1.0,'triangle',.07); setTimeout(()=>sweep(220,880,.7,'sine',.05),200); }
+function loseSound(){ sweep(600,90,.9,'sawtooth',.07); }
+
+const enterBtn = document.getElementById('enterBtn');
+const igInput  = document.getElementById('ig');
+const gateMsg  = document.getElementById('gateMsg');
+const gameWrap = document.querySelector('.game-container');
+
+enterBtn.addEventListener('click', () => {
+  const ig = (igInput.value||"").trim();
+  if(!ig || !ig.startsWith('@')){
+    gateMsg.innerHTML = "Digite seu @ do Instagram (ex: <b>@seuuser</b>).";
+    return;
+  }
+  localStorage.setItem('mepz_ig', ig);
+  const lock = localStorage.getItem('mepz_lock_'+ig);
+  if(lock === '1'){
+    gateMsg.innerHTML = "⚠️ Esse usuário já girou uma vez. Volte outro dia 😈";
+    return;
+  }
+  gateMsg.innerHTML = "";
+  gameWrap.style.display = 'grid';
+});
+
+const spinBtn = document.getElementById('spinBtn');
+const discOut = document.getElementById('discOut');
+const saveMsg = document.getElementById('saveMsg');
+const cardBtn = document.getElementById('cardBtn');
+const DESCONTOS = [0,5,10,15,20,25,30,35,40,45,50];
+
+spinBtn.addEventListener('click', () => {
+  const ig = localStorage.getItem('mepz_ig');
+  if(!ig){ gateMsg.innerHTML="Digite seu @ e entre no portal primeiro."; return; }
+  const locked = localStorage.getItem('mepz_lock_'+ig) === '1';
+  if(locked){ discOut.innerHTML="⚠️ Você já usou seu giro."; return; }
+
+  ensureAudio(); sweep(130,730,1.1,'sawtooth',.06);
+  discOut.innerHTML="Girando...";
+
+  setTimeout(()=>{
+    const valor = DESCONTOS[Math.floor(Math.random()*DESCONTOS.length)];
+    const code = 'MEPZ-'+valor+'-'+Math.random().toString(36).substring(2,6).toUpperCase();
+    const when = new Date().toLocaleString('pt-BR');
+
+    localStorage.setItem('mepz_lock_'+ig, '1');
+
+    const row = {ig, valor, code, when};
+    const list = JSON.parse(localStorage.getItem('mepz_rows') || '[]'); list.push(row);
+    localStorage.setItem('mepz_rows', JSON.stringify(list));
+
+    discOut.innerHTML = `🎯 <b>${ig}</b>, você ganhou <b>${valor}%</b> de desconto!<br>🧾 Código: <b>${code}</b><br>🕒 ${when}`;
+    cardBtn.disabled = false;
+    if(valor>=25){ winSound(); } else { loseSound(); }
+
+    try{
+      if(ENTRY_IG.includes('entry.') && ENTRY_DESCONTO.includes('entry.') && ENTRY_CUPOM.includes('entry.') && ENTRY_DATAHORA.includes('entry.')){
+        submitToGoogleForms({ig, valor, code, when});
+        saveMsg.innerHTML = "💾 Seu resultado foi registrado com sucesso no sistema Mep’z!";
+      } else {
+        saveMsg.innerHTML = "💾 Registro local salvo. (Configure os entry IDs no HTML para enviar ao Google Forms.)";
+      }
+    }catch(e){
+      console.error(e);
+      saveMsg.innerHTML = "⚠️ Não foi possível enviar ao Google Forms agora. Registro local salvo.";
+    }
+  }, 1200);
+});
+
+function submitToGoogleForms({ig, valor, code, when}){
+  let iframe = document.getElementById('mepz_iframe');
+  if(!iframe){
+    iframe = document.createElement('iframe');
+    iframe.style.display = 'none';
+    iframe.name = 'mepz_iframe';
+    iframe.id = 'mepz_iframe';
+    document.body.appendChild(iframe);
+  }
+  const form = document.createElement('form');
+  form.action = FORM_ACTION;
+  form.method = 'POST';
+  form.target = 'mepz_iframe';
+
+  const f1 = document.createElement('input'); f1.name = ENTRY_IG; f1.value = ig; form.appendChild(f1);
+  const f2 = document.createElement('input'); f2.name = ENTRY_DESCONTO; f2.value = valor + '%'; form.appendChild(f2);
+  const f3 = document.createElement('input'); f3.name = ENTRY_CUPOM; f3.value = code; form.appendChild(f3);
+  const f4 = document.createElement('input'); f4.name = ENTRY_DATAHORA; f4.value = when; form.appendChild(f4);
+  const fvv = document.createElement('input'); fvv.name='fvv'; fvv.value='1'; form.appendChild(fvv);
+
+  document.body.appendChild(form);
+  form.submit();
+  setTimeout(()=>form.remove(), 1000);
+}
+
+const cardOut = document.getElementById('cardOut');
+cardBtn.addEventListener('click', () => {
+  ensureAudio();
+  const ganhou = Math.random() < 0.7;
+  if(ganhou){
+    cardOut.innerHTML = `<span class="win">💠 Carta do Mundo Real — energia sincronizada!</span><br>🌌 Portal Real Aberto — você ganhou o <b>Item Secreto</b>!`;
+    winSound();
+  } else {
+    cardOut.innerHTML = `<span class="lose">🩸 Carta do Mundo Invertido — energia corrompida!</span><br>💀 Mundo Invertido te pegou — sem item secreto desta vez!`;
+    loseSound();
+  }
+});
+
+const exportBtn = document.getElementById('exportBtn');
+exportBtn.addEventListener('click', () => {
+  const list = JSON.parse(localStorage.getItem('mepz_rows') || '[]');
+  if(!list.length){ alert('Nenhum registro local encontrado.'); return; }
+  const header = 'instagram,desconto,cupom,datahora
+';
+  const lines = list.map(r => `${r.ig},${r.valor}%,${r.code},${r.when}`).join('
+');
+  const blob = new Blob([header + lines], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'mepz-registros.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+</script>
+</body>
+</html>
